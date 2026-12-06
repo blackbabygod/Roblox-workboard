@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dev Job Board</title>
+<style>
+:root{--bg:#0f1117;--panel:#181b25;--card:#222636;--text:#eef0f6;--muted:#8d95ab;--accent:#00b06f;--border:#2e3447;--danger:#ff5d5d;--warn:#d9a000}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:90px}
+.wrap{max-width:640px;margin:0 auto;padding:18px}
+h1{margin:0;font-size:1.3rem}
+h2{margin:0 0 12px;font-size:1.1rem}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+input,select,textarea,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+button{cursor:pointer}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+.no{color:var(--danger)}
+.small{padding:6px 12px;font-size:.85rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.search{width:100%;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.chip{border-radius:99px;padding:6px 14px;font-size:.85rem;white-space:nowrap;background:transparent;color:var(--muted)}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
+.role{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff}
+.title{font-weight:600;margin:8px 0 4px}
+.pay{color:var(--accent);font-weight:700;font-size:.9rem}
+.meta{color:var(--muted);font-size:.8rem;margin-top:6px}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.badge.accepted{color:var(--accent);border-color:var(--accent)}
+.badge.denied{color:var(--danger);border-color:var(--danger)}
+.badge.pending{color:var(--warn);border-color:var(--warn)}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1;background:transparent}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.app{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.app p{margin:4px 0;color:var(--muted);font-size:.88rem;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:none;border-radius:0;background:transparent;color:var(--muted);padding:12px 4px;font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:1.3rem}
+nav button.on{color:var(--accent);font-weight:700}
+dialog{border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);padding:22px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:8px 0}
+label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 6px}
+dialog input,dialog select,dialog textarea,.wrap form input,.wrap form textarea{width:100%}
+textarea{min-height:80px;resize:vertical}
+.segf{display:flex;gap:6px}
+.segf label{flex:1;margin:0;color:var(--text)}
+.segf input{display:none}
+.segf span{display:block;text-align:center;padding:9px 4px;border:1px solid var(--border);border-radius:10px;font-size:.85rem;cursor:pointer;background:var(--card)}
+.segf input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.qr{display:block;max-width:240px;width:100%;margin:12px auto;background:#fff;padding:8px;border-radius:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:.9rem;display:none;z-index:50}
+.note{color:var(--muted);font-size:.78rem;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="tab-jobs">
+    <div class="top">
+      <div><h1>🎮 Find Jobs</h1><p class="sub">Work on Roblox games</p></div>
+      <button class="primary small" id="newBtn">+ Post job</button>
+    </div>
+    <input class="search" id="search" placeholder="🔍 Search jobs…">
+    <div class="chips" id="chips"></div>
+    <div id="jobList"></div>
+  </section>
+
+  <section id="tab-tasks" hidden>
+    <h1 style="margin-bottom:14px">📋 Job Tasks</h1>
+    <div class="seg">
+      <button id="vOwned" class="on">My jobs</button>
+      <button id="vApplied">Jobs I applied for</button>
+    </div>
+    <div id="taskList"></div>
+  </section>
+
+  <section id="tab-account" hidden>
+    <h1 style="margin-bottom:6px">👤 Account</h1>
+    <p class="sub">Add your Roblox username and payment QR so people can pay you.</p>
+    <form id="acctForm">
+      <label>Roblox username</label>
+      <input id="aName" maxlength="30" required placeholder="e.g. BloxBuilder99">
+      <label>Contact (Discord or email, optional)</label>
+      <input id="aContact" maxlength="60">
+      <label>Payment QR code</label>
+      <input type="file" id="aQR" accept="image/*">
+      <img id="qrPrev" class="qr" alt="Your payment QR" hidden>
+      <div class="actions"><button class="primary" type="submit">Save account</button></div>
+    </form>
+    <p class="note">Upload the QR from a payment app that a parent or guardian has approved. Never share passwords, and never put your bank card number on this site.</p>
+  </section>
+
+  <p class="note" id="demoNote">ℹ️ Demo mode: jobs and applications are saved only on this device. To let different people see each other’s jobs, the site needs a shared database.</p>
+</div>
+
+<nav>
+  <button data-tab="jobs" class="on"><span>🔍</span>Search jobs</button>
+  <button data-tab="tasks"><span>📋</span>Job tasks</button>
+  <button data-tab="account"><span>👤</span>Account</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<dialog id="postDlg">
+  <form id="postForm" method="dialog">
+    <h3>Post a job</h3>
+    <label>Job title</label><input id="pTitle" required maxlength="80" placeholder="e.g. Build a spawn island">
+    <label>Role</label><select id="pRole"></select>
+    <label>Pay</label>
+    <div class="segf">
+      <label><input type="radio" name="ptype" value="fixed" checked><span>$ Fixed</span></label>
+      <label><input type="radio" name="ptype" value="hourly"><span>$ / hour</span></label>
+      <label><input type="radio" name="ptype" value="share"><span>% Share</span></label>
+    </div>
+    <label id="amtLabel">Amount ($)</label><input id="pAmount" type="number" min="0" step="any" required>
+    <label>Description</label><textarea id="pDesc" maxlength="300"></textarea>
+    <div class="actions"><button type="button" id="postCancel">Cancel</button><button class="primary" type="submit">Post job</button></div>
+  </form>
+</dialog>
+
+<dialog id="jobDlg">
+  <div id="jobBody"></div>
+  <div class="actions" id="jobActions"></div>
+</dialog>
+
+<dialog id="applyDlg">
+  <form id="applyForm" method="dialog">
+    <h3 id="applyTitle">Get this job</h3>
+    <label>Years of experience</label><input id="aYears" type="number" min="0" max="50" step="0.5" required>
+    <label>Message to the owner</label><textarea id="aMsg" required maxlength="400" placeholder="Tell them why you’re a good fit…"></textarea>
+    <div class="actions"><button type="button" id="applyCancel">Cancel</button><button class="primary" type="submit">Send</button></div>
+  </form>
+</dialog>
+
+<dialog id="qrDlg">
+  <h3 id="qrTitle"></h3>
+  <div id="qrBody"></div>
+  <div class="actions"><button id="qrClose">Close</button></div>
+</dialog>
+
+<script>
+const ROLES=["Builder","Scripter","SFX","Music Designer","Artist","VFX","Modeler","Animator","UI Designer","Tester","Other"];
+const COLORS={"Builder":"#d97706","Scripter":"#2563eb","SFX":"#7c3aed","Music Designer":"#db2777","Artist":"#059669","VFX":"#dc2626","Modeler":"#0891b2","Animator":"#ca8a04","UI Designer":"#4f46e5","Tester":"#64748b","Other":"#475569"};
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Couldn’t save (storage full?)")}};
+
+let acct=load("jb3_acct",{username:"",contact:"",qr:""});
+let jobs=load("jb4_jobs",[]);
+const save=()=>store("jb4_jobs",jobs);
+const isMine=j=>j.ownerId==="me";
+const ownerOf=j=>isMine(j)?(acct.username||"You"):j.ownerName;
+const payText=j=>j.ptype==="share"?j.amount+"% revenue share":"$"+j.amount+(j.ptype==="hourly"?" / hour":"");
+const myApp=j=>j.applicants.find(a=>a.mine);
+let role="all",query="",taskView="owned",viewingId=null,pendingDel=null,qrData=acct.qr;
+
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
+function needAccount(){if(acct.username)return false;toast("Add your Roblox username first");showTab("account");return true}
+function badge(s){return el("span","badge "+s,s==="pending"?"⏳ Pending":s==="accepted"?"✅ Accepted":"❌ Denied")}
+function roleTag(r){const e=el("span","role",r);e.style.background=COLORS[r]||"#475569";return e}
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  ["jobs","tasks","account"].forEach(t=>{$("tab-"+t).hidden=t!==name});
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+  if(name==="account")fillAccount();
+  render();window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- Search jobs ---------- */
+function renderChips(){
+  const box=$("chips");box.innerHTML="";
+  ["all",...ROLES].forEach(r=>{
+    const b=el("button","chip"+(role===r?" on":""),r==="all"?"All":r);
+    b.onclick=()=>{role=r;render()};box.append(b);
+  });
+}
+function renderJobs(){
+  renderChips();
+  const box=$("jobList");box.innerHTML="";
+  const q=query.toLowerCase();
+  const list=jobs.filter(j=>j.col==="Open"&&(role==="all"||j.role===role)&&(!q||(j.title+j.desc).toLowerCase().includes(q)));
+  if(!list.length)box.append(el("div","empty","No jobs yet. Tap + Post job to add the first one!"));
+  list.forEach(j=>{
+    const c=el("div","card click");
+    c.append(roleTag(j.role),el("div","title",j.title),el("div","pay",payText(j)),
+      el("div","meta","by "+ownerOf(j)+" • "+j.applicants.length+" interested"));
+    c.onclick=()=>openJob(j);box.append(c);
+  });
+}
+
+/* ---------- Job details + apply ---------- */
+function openJob(j){
+  viewingId=j.id;
+  const b=$("jobBody");b.innerHTML="";
+  b.append(roleTag(j.role),el("h3","",j.title),el("div","pay",payText(j)),
+    el("p","meta","Posted by "+ownerOf(j)));
+  if(j.desc)b.append(el("p","",j.desc));
+  if(j.contact)b.append(el("p","meta","📩 "+j.contact));
+  const a=$("jobActions");a.innerHTML="";
+  const close=el("button","","Close");close.onclick=()=>$("jobDlg").close();
+  a.append(close);
+  if(isMine(j)){b.append(el("p","meta","This is your job. Manage it in Job tasks."))}
+  else if(myApp(j)){b.append(badge(myApp(j).status))}
+  else{
+    const g=el("button","primary","Get job");
+    g.onclick=()=>{if(needAccount()){$("jobDlg").close();return}
+      $("jobDlg").close();$("applyTitle").textContent="Get: "+j.title;$("applyDlg").showModal()};
+    a.append(g);
+  }
+  $("jobDlg").showModal();
+}
+$("applyCancel").onclick=()=>$("applyDlg").close();
+$("applyForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const j=jobs.find(x=>x.id===viewingId);if(!j)return;
+  j.applicants.push({id:Date.now(),name:acct.username,years:$("aYears").value,msg:$("aMsg").value.trim(),status:"pending",qr:acct.qr,mine:true});
+  e.target.reset();save();$("applyDlg").close();toast("Application sent!");render();
+});
+
+/* ---------- Post job ---------- */
+ROLES.forEach(r=>$("pRole").add(new Option(r,r)));
+$("newBtn").onclick=()=>{if(needAccount())return;$("postDlg").showModal()};
+$("postCancel").onclick=()=>$("postDlg").close();
+document.querySelectorAll("input[name=ptype]").forEach(r=>r.onchange=()=>{
+  $("amtLabel").textContent=r.value==="share"?"Share (%)":"Amount ($)";
+});
+$("postForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  jobs.unshift({id:Date.now(),title:$("pTitle").value.trim(),role:$("pRole").value,
+    ptype:document.querySelector("input[name=ptype]:checked").value,amount:$("pAmount").value,
+    desc:$("pDesc").value.trim(),ownerId:"me",ownerName:"",contact:acct.contact,col:"Open",applicants:[]});
+  e.target.reset();$("amtLabel").textContent="Amount ($)";
+  save();$("postDlg").close();toast("Job posted!");render();
+});
+
+/* ---------- Job tasks ---------- */
+$("vOwned").onclick=()=>{taskView="owned";render()};
+$("vApplied").onclick=()=>{taskView="applied";render()};
+
+function showQR(title,name,qr){
+  $("qrTitle").textContent=title;
+  const b=$("qrBody");b.innerHTML="";
+  if(qr){const i=el("img","qr");i.src=qr;i.alt="Payment QR";b.append(i,el("p","meta","Scan to pay "+name))}
+  else b.append(el("p","meta",name+" hasn’t added a payment QR yet."));
+  $("qrDlg").showModal();
+}
+$("qrClose").onclick=()=>$("qrDlg").close();
+
+function renderTasks(){
+  $("vOwned").classList.toggle("on",taskView==="owned");
+  $("vApplied").classList.toggle("on",taskView==="applied");
+  const box=$("taskList");box.innerHTML="";
+  if(taskView==="owned"){
+    const mine=jobs.filter(isMine);
+    if(!mine.length)box.append(el("div","empty","You haven’t posted any jobs yet."));
+    mine.forEach(j=>{
+      const c=el("div","card");
+      c.append(roleTag(j.role),el("div","title",j.title),el("div","pay",payText(j)),
+        el("div","meta",j.col+" • "+j.applicants.length+" interested"));
+      j.applicants.forEach(a=>{
+        const r=el("div","app");
+        const head=el("div","row");head.style.marginTop="0";
+        head.append(el("strong","",a.name+(a.mine?" (you)":"")),el("span","meta",a.years+" yrs experience"),badge(a.status));
+        r.append(head,el("p","","“"+a.msg+"”"));
+        const act=el("div","row");
+        if(a.status==="pending"){
+          const ok=el("button","ok small","Accept");
+          ok.onclick=()=>{a.status="accepted";j.col="In Progress";save();render()};
+          const no=el("button","no small","Deny");
+          no.onclick=()=>{a.status="denied";save();render()};
+          act.append(ok,no);
+        }
+        if(a.status==="accepted"){
+          const pay=el("button","primary small","💸 Pay with QR");
+          pay.onclick=()=>showQR("Pay "+a.name,a.name,a.qr);act.append(pay);
+        }
+        r.append(act);c.append(r);
+      });
+      const foot=el("div","row");
+      if(j.col==="In Progress"){
+        const d=el("button","ok small","Mark done");d.onclick=()=>{j.col="Done";save();render()};foot.append(d);
+      }
+      const del=el("button","no small",pendingDel===j.id?"Click again to delete":"Delete job");
+      del.onclick=()=>{
+        if(pendingDel!==j.id){pendingDel=j.id;render();return}
+        jobs=jobs.filter(x=>x.id!==j.id);pendingDel=null;save();render();
+      };
+      foot.append(del);c.append(foot);box.append(c);
+    });
+  }else{
+    const applied=jobs.filter(j=>myApp(j));
+    if(!applied.length)box.append(el("div","empty","You haven’t applied for any jobs yet."));
+    applied.forEach(j=>{
+      const a=myApp(j);
+      const c=el("div","card");
+      c.append(roleTag(j.role),el("div","title",j.title),el("div","pay",payText(j)),
+        el("div","meta","Owner: "+ownerOf(j)));
+      const r=el("div","row");r.append(badge(a.status));
+      if(a.status==="accepted"&&j.contact)r.append(el("span","meta","📩 "+j.contact));
+      if(a.status==="accepted"){
+        const q=el("button","small","Show my QR");q.onclick=()=>showQR("Your payment QR",acct.username,acct.qr);r.append(q);
+      }
+      c.append(r);box.append(c);
+    });
+  }
+}
+
+/* ---------- Account ---------- */
+function fillAccount(){
+  $("aName").value=acct.username;$("aContact").value=acct.contact;
+  qrData=acct.qr;const p=$("qrPrev");p.hidden=!qrData;if(qrData)p.src=qrData;
+}
+$("aQR").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{const img=new Image();
+    img.onload=()=>{const s=Math.min(1,320/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      qrData=c.toDataURL("image/png");$("qrPrev").src=qrData;$("qrPrev").hidden=false};
+    img.src=fr.result};
+  fr.readAsDataURL(f);
+};
+$("acctForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  acct={username:$("aName").value.trim(),contact:$("aContact").value.trim(),qr:qrData||""};
+  store("jb3_acct",acct);toast("Account saved ✓");
+});
+
+$("search").oninput=e=>{query=e.target.value;renderJobs()};
+function render(){renderJobs();renderTasks()}
+render();
+</script>
+</body>
+</html>
